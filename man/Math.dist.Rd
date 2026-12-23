@@ -9,7 +9,8 @@
 \arguments{
 \item{x}{a dist object}
 
-\item{...}{additional arguments}
+\item{...}{additional arguments for the function, such as \code{base} for
+\code{log()} or \code{digits} for \code{round()}}
 }
 \value{
 A simplified distribution or edist

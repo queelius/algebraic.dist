@@ -16,10 +16,14 @@ function generators.}
 A function that takes a number of samples \code{n}, \code{...}
 which is passed into the expression \code{x$e} and returns
 the result of applying the expression \code{x$e} to the
-sampled values.
+sampled values: a vector of length \code{n}, or a matrix with one row
+per draw if the expression is multivariate.
 }
 \description{
-Method for obtaining the sampler of an \code{edist} object.
+Operands are drawn independently of each other. The expression is evaluated
+once per draw. A multivariate operand contributes a whole vector to each
+draw, so arithmetic is coordinate by coordinate, and a univariate operand is
+applied to every coordinate. Multivariate operands must have equal dimension.
 }
 \examples{
 \donttest{

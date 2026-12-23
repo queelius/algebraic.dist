@@ -18,6 +18,16 @@ A simplified distribution or edist
 Handles dist / scalar (delegates to dist * (1/scalar)),
 scalar / dist, and dist / dist.
 }
+\section{Independence}{
+
+Every operand is treated as independent of the others, even when the same
+object appears twice. So \code{x - x} has twice the variance of \code{x}
+instead of being 0, and \code{x + x} differs from \code{2 * x}. For
+correlated quantities, such as two marginals of one multivariate normal or
+two parameters from the same fit, use \code{\link{affine_transform}} or
+\code{\link{rmap}} on the joint distribution.
+}
+
 \examples{
 # Division by scalar reuses multiplication rule
 z <- normal(0, 4) / 2

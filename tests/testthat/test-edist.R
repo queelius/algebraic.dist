@@ -253,3 +253,51 @@ test_that("edist handles multiplication expression", {
   expect_type(samples, "double")
   expect_length(samples, 10000)
 })
+
+test_that("negation works for every kind of distribution", {
+  set.seed(1)
+  dists <- list(
+    normal(1, 2), uniform_dist(0, 1), exponential(1), gamma_dist(2, 1),
+    weibull_dist(2, 1), beta_dist(2, 3), lognormal(0, 0.5), chi_squared(3),
+    poisson_dist(3), empirical_dist(1:5), mvn(c(1, 2)),
+    mixture(list(normal(0, 1), normal(3, 1)), c(0.5, 0.5)),
+    exponential(1) + exponential(2)
+  )
+  for (d in dists) {
+    expect_equal(mean(-d), -mean(d), tolerance = 0.05, label = class(d)[1])
+  }
+})
+
+test_that("arithmetic on multivariate operands is coordinate by coordinate", {
+  set.seed(1)
+  X <- mvn(c(0, 100), matrix(c(1, 0.5, 0.5, 2), 2))
+  Y <- mvn(c(10, 20))
+  cases <- list(
+    list(X + Y,                 c(10, 120),   vcov(X) + vcov(Y)),
+    list(X - Y,                 c(-10, 80),   vcov(X) + vcov(Y)),
+    list(3 * X,                 c(0, 300),    9 * vcov(X)),
+    list(X + c(1, 2),           c(1, 102),    vcov(X)),
+    list(X + normal(5, 1),      c(5, 105),    vcov(X) + 1)
+  )
+  for (case in cases) {
+    z <- case[[1]]
+    expect_equal(dim(z), 2)
+    expect_lt(max(abs(mean(z) - case[[2]])), 0.2)
+    expect_lt(max(abs(vcov(z) - case[[3]])), 0.05 * max(case[[3]]))
+  }
+  expect_error(mean(X + mvn(c(0, 0, 0))))
+
+  # a single draw from a multivariate empirical distribution is one row
+  E <- empirical_dist(cbind(1:5, 6:10))
+  expect_equal(dim(E + E), 2)
+})
+
+test_that("extra arguments of functions are kept", {
+  z <- log(lognormal(1, 2), base = 2)
+  expect_true(is_normal(z))
+  expect_equal(c(mean(z), vcov(z)), c(1 / log(2), (2 / log(2))^2))
+
+  s <- sampler(round(normal(0, 1), digits = 1))(100)
+  expect_equal(s, round(s, 1))
+  expect_false(all(s == round(s)))
+})

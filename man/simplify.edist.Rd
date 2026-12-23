@@ -34,7 +34,7 @@ Single-variable:
 \item Uniform(a, b) - c -> Uniform(a - c, b - c)
 \item Normal(0, 1) ^ 2 -> ChiSquared(1)
 \item exp(Normal(mu, v)) -> LogNormal(mu, sqrt(v))
-\item log(LogNormal(ml, sl)) -> Normal(ml, sl^2)
+\item log(LogNormal(ml, sl)) -> Normal(ml, sl^2), rescaled for other bases
 }
 
 Two-variable:

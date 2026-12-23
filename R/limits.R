@@ -13,8 +13,9 @@ is_univariate <- function(x) {
 
 #' Central Limit Theorem Limiting Distribution
 #'
-#' Returns the limiting distribution of the standardized sample mean
-#' \eqn{\sqrt{n}(\bar{X}_n - \mu)} under the Central Limit Theorem.
+#' Returns the limiting distribution of the centred and scaled sample mean
+#' \eqn{\sqrt{n}(\bar{X}_n - \mu)} under the Central Limit Theorem. It is not
+#' divided by \eqn{\sigma}, so the limit keeps the variance of \code{base_dist}.
 #' For a univariate distribution with variance \eqn{\sigma^2}, this is
 #' \eqn{N(0, \sigma^2)}. For a multivariate distribution with covariance
 #' matrix \eqn{\Sigma}, this is \eqn{MVN(0, \Sigma)}.

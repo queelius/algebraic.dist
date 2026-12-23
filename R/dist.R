@@ -227,15 +227,18 @@ sampler.default <- function(x, ...) {
   }
 }
 
-#' Variance-covariance for non-dist objects (degenerate distributions).
+#' Variance-covariance for numbers (degenerate distributions).
 #'
-#' @param object The object (returns 0 for constants)
+#' Applies only to plain numbers. Any other object without a \code{vcov}
+#' method gives the usual error.
+#'
+#' @param object A number, treated as a constant
 #' @param ... Additional arguments to pass (not used)
 #' @return 0 (degenerate distributions have no variance)
 #' @examples
 #' vcov(42)  # returns 0
 #' @export
-vcov.default <- function(object, ...) {
+vcov.numeric <- function(object, ...) {
   0
 }
 

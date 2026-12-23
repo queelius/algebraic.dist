@@ -16,12 +16,17 @@ A function computing the empirical density (PMF).
 }
 \description{
 Falls back to \code{\link{realize}} and delegates to
-\code{\link{density.empirical_dist}}.
+\code{\link{density.empirical_dist}}, which gives the share of sampled values
+exactly equal to the argument. That is useful for discrete expressions only.
+For a continuous expression it is 0 almost everywhere, and a warning says so.
+Use \code{\link{cdf}} for probabilities, or estimate the density from draws
+with \code{stats::density(sampler(x)(10000))}.
 }
 \examples{
 \donttest{
 set.seed(1)
-z <- normal(0, 1) * exponential(1)
+z <- poisson_dist(3) - poisson_dist(2)
 fz <- density(z)
+fz(1)
 }
 }

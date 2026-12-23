@@ -6,7 +6,7 @@
 #   - finite_set edge cases not covered in test-finite_set.R
 #   - Generic dist methods: expectation.dist, conditional.dist, rmap.dist,
 #     summary.dist, summary_dist, print.summary_dist
-#   - Default methods: sampler.default, vcov.default
+#   - Default methods: sampler.default, vcov.numeric
 #   - is_dist predicate
 #   - expectation_data utility
 
@@ -223,13 +223,14 @@ test_that("sampler.default with n=1 returns single value", {
 })
 
 # ============================================================================
-# vcov.default: degenerate (constant) distributions
+# vcov for constants, and only for constants
 # ============================================================================
 
-test_that("vcov.default returns 0 for non-dist objects", {
+test_that("vcov is 0 for a number but still fails for unsupported objects", {
   expect_equal(vcov(5), 0)
-  expect_equal(vcov("hello"), 0)
-  expect_equal(vcov(TRUE), 0)
+  # e.g. MASS::lqs() fits, which have no covariance estimate
+  expect_error(vcov(structure(list(coefficients = 1), class = "lqs")))
+  expect_error(vcov("hello"))
 })
 
 # ============================================================================
@@ -815,18 +816,6 @@ test_that("sampler.default with n=1 returns single replicated value", {
 })
 
 # ============================================================================
-# vcov.default: extended coverage for constants
-# ============================================================================
-
-test_that("vcov.default returns 0 for numeric constant", {
-  expect_equal(vcov(42), 0)
-})
-
-test_that("vcov.default returns 0 for non-numeric constant", {
-  expect_equal(vcov("text"), 0)
-})
-
-# ============================================================================
 # expectation.dist with compute_stats = TRUE
 # ============================================================================
 
@@ -1127,4 +1116,50 @@ test_that("expectation.univariate_dist discrete fallback branch exists", {
   # a discrete_dist is NOT a continuous_dist
   expect_false("continuous_dist" %in% class(my_disc))
   expect_true("univariate_dist" %in% class(my_disc))
+})
+
+# ============================================================================
+# expectation.univariate_dist
+# ============================================================================
+
+test_that("expectation of a continuous distribution holds at any location and scale", {
+  dists <- list(
+    normal(100, 1), normal(-1e6, 1), normal(0, 1e-10), lln(normal(3, 4)),
+    exponential(1e-6), exponential(1e4), gamma_dist(0.01, 1), gamma_dist(1e4, 1),
+    weibull_dist(0.2, 1e4), weibull_dist(50, 1e4), lognormal(9, 0.1),
+    chi_squared(500), uniform_dist(1e6, 1e6 + 1), beta_dist(0.1, 0.1),
+    mixture(list(normal(0, 1), normal(1000, 1), exponential(1e-4)),
+            c(0.25, 0.25, 0.5))
+  )
+  for (d in dists) {
+    rms <- sqrt(vcov(d) + mean(d)^2)
+    errors <- c(total = expectation(d, function(t) 1) - 1,
+                first = (expectation(d, function(t) t) - mean(d)) / rms,
+                second = expectation(d, function(t) t^2) / rms^2 - 1)
+    expect_lt(max(abs(errors)), 1e-3, label = format(d))
+  }
+})
+
+test_that("expectation weighs a fast-growing function in the far tail", {
+  # 6% of the first integral lies beyond the 1 - 1e-12 quantile
+  expect_equal(expectation(exponential(1), function(t) exp(0.9 * t)), 10,
+               tolerance = 1e-4)
+  expect_equal(expectation(poisson_dist(5), function(k) exp(2 * k)),
+               exp(5 * (exp(2) - 1)))
+})
+
+test_that("expectation works for discrete mixtures", {
+  set.seed(1)
+  m <- mixture(list(poisson_dist(1), poisson_dist(10)), c(0.5, 0.5))
+  expect_equal(expectation(m, function(k) k^2), 56, tolerance = 0.05)
+})
+
+test_that("expectation warns when it cannot locate the distribution", {
+  # a user-defined distribution without inv_cdf()
+  registerS3method("density", "far_dist",
+                   function(x, ...) function(t, ...) dnorm(t, 1000))
+  registerS3method("sup", "far_dist", function(x) interval$new())
+  far <- structure(list(), class = c("far_dist", "univariate_dist",
+                                     "continuous_dist", "dist"))
+  expect_warning(expectation(far, function(t) t))
 })
