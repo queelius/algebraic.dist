@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">algebraic.dist</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.1.0</span>
       </span>
     </div>
 
@@ -78,7 +78,7 @@
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>The object to obtain the pdf of</p></dd>
+<dd><p>The object to obtain the cdf of</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -87,11 +87,8 @@
 </dl></div>
     <div id="value">
     <h2>Value</h2>
-    <p>A function that computes the cdf of the exponential. Accepts as
-input a vector <code>t</code> at which to compute the cdf, an input <code>rate</code>
-denoting the failure rate of the exponential distribution, and a
-logical <code>log</code> indicating whether to compute the log of the cdf.
-By default, <code>rate</code> is the failure rate of object <code>x</code>.</p>
+    <p>A function <code>function(q, lower.tail = TRUE, log.p = FALSE, ...)</code>
+that computes the cdf (or log-cdf) of the exponential distribution.</p>
     </div>
 
     <div id="ref-examples">

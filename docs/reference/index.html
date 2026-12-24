@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">algebraic.dist</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.1.0</span>
       </span>
     </div>
 
@@ -74,6 +74,10 @@
           <p><code><a href="affine_transform.html">affine_transform()</a></code> </p>
         </td>
         <td><p>Affine transformation of a normal or multivariate normal distribution.</p></td>
+      </tr><tr><td>
+          <p><code><a href="as_dist.html">as_dist()</a></code> </p>
+        </td>
+        <td><p>Convert an object to a probability distribution.</p></td>
       </tr><tr><td>
           <p><code><a href="beta_dist.html">beta_dist()</a></code> </p>
         </td>
@@ -238,6 +242,10 @@
           <p><code><a href="dim.countable_set.html">dim(<i>&lt;countable_set&gt;</i>)</a></code> </p>
         </td>
         <td><p>Get the dimension of a countable set.</p></td>
+      </tr><tr><td>
+          <p><code><a href="dim.edist.html">dim(<i>&lt;edist&gt;</i>)</a></code> </p>
+        </td>
+        <td><p>Method for obtaining the dimension of an <code>edist</code> object.</p></td>
       </tr><tr><td>
           <p><code><a href="dim.empirical_dist.html">dim(<i>&lt;empirical_dist&gt;</i>)</a></code> </p>
         </td>
@@ -413,7 +421,7 @@
       </tr><tr><td>
           <p><code><a href="hazard.html">hazard()</a></code> </p>
         </td>
-        <td><p>Generic method for obtaining the hazard function of an object.</p></td>
+        <td><p>Default hazard function for continuous distributions.</p></td>
       </tr><tr><td>
           <p><code><a href="hazard.chi_squared.html">hazard(<i>&lt;chi_squared&gt;</i>)</a></code> </p>
         </td>
@@ -1001,7 +1009,7 @@
       </tr><tr><td>
           <p><code><a href="surv.html">surv()</a></code> </p>
         </td>
-        <td><p>Generic method for obtaining the survival function of an object.</p></td>
+        <td><p>Default survival function for continuous distributions.</p></td>
       </tr><tr><td>
           <p><code><a href="surv.chi_squared.html">surv(<i>&lt;chi_squared&gt;</i>)</a></code> </p>
         </td>
@@ -1009,7 +1017,7 @@
       </tr><tr><td>
           <p><code><a href="surv.exponential.html">surv(<i>&lt;exponential&gt;</i>)</a></code> </p>
         </td>
-        <td><p>Method to obtain the cdf of an <code>exponential</code> object.</p></td>
+        <td><p>Method to obtain the survival function of an <code>exponential</code> object.</p></td>
       </tr><tr><td>
           <p><code><a href="surv.gamma_dist.html">surv(<i>&lt;gamma_dist&gt;</i>)</a></code> </p>
         </td>
@@ -1038,10 +1046,6 @@
           <p><code><a href="vcov.chi_squared.html">vcov(<i>&lt;chi_squared&gt;</i>)</a></code> </p>
         </td>
         <td><p>Retrieve the variance of a <code>chi_squared</code> object.</p></td>
-      </tr><tr><td>
-          <p><code><a href="vcov.default.html">vcov(<i>&lt;default&gt;</i>)</a></code> </p>
-        </td>
-        <td><p>Variance-covariance for non-dist objects (degenerate distributions).</p></td>
       </tr><tr><td>
           <p><code><a href="vcov.edist.html">vcov(<i>&lt;edist&gt;</i>)</a></code> </p>
         </td>
@@ -1074,6 +1078,10 @@
           <p><code><a href="vcov.normal.html">vcov(<i>&lt;normal&gt;</i>)</a></code> </p>
         </td>
         <td><p>Retrieve the variance-covariance matrix (or scalar) of a <code>normal</code> object.</p></td>
+      </tr><tr><td>
+          <p><code><a href="vcov.numeric.html">vcov(<i>&lt;numeric&gt;</i>)</a></code> </p>
+        </td>
+        <td><p>Variance-covariance for numbers (degenerate distributions).</p></td>
       </tr><tr><td>
           <p><code><a href="vcov.poisson_dist.html">vcov(<i>&lt;poisson_dist&gt;</i>)</a></code> </p>
         </td>

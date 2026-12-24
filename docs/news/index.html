@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">algebraic.dist</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.1.0</span>
       </span>
     </div>
 
@@ -64,9 +64,43 @@
     </div>
 
     <div class="section level2">
-<h2 class="page-header" data-toc-text="0.9.0" id="algebraicdist-090">algebraic.dist 0.9.0<a class="anchor" aria-label="anchor" href="#algebraicdist-090"></a></h2>
+<h2 class="page-header" data-toc-text="1.1.0" id="algebraicdist-110">algebraic.dist 1.1.0<a class="anchor" aria-label="anchor" href="#algebraicdist-110"></a></h2>
+<p>This version corrects several wrong results. Recompute anything that used one of the features below. Everything else is unchanged, including <code><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean()</a></code>, <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> and the simplification rules for univariate distributions.</p>
+<ul><li>
+<code><a href="../reference/expectation.html">expectation()</a></code> returned 0, or a number near 0, for many continuous distributions far from the origin or with a very large or small spread. For <code>normal(100, 1)</code> it returned 0 instead of 100. It now integrates between quantiles. Recompute any <code><a href="../reference/expectation.html">expectation()</a></code> of a continuous univariate distribution or mixture.</li>
+<li>
+<code><a href="../reference/expectation.html">expectation()</a></code> of a discrete mixture, and of any univariate distribution that is neither continuous nor has its own method, stopped with “unused argument”. This also broke <code><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean()</a></code> for <code>flexhaz</code> distributions.</li>
+<li>
+<code><a href="../reference/expectation.html">expectation()</a></code> of a Poisson distribution cut the sum off too early for fast-growing functions. <code>E[exp(2K)]</code> with <code>lambda = 5</code> came out as 4.1e12 instead of 7.5e13.</li>
+<li>Arithmetic on multivariate distributions (<code>mvn</code>, multivariate <code>empirical_dist</code> and mixtures) mixed the coordinates together, so <code>mean(X + Y)</code> was a single number. It now works coordinate by coordinate, and operands of different dimension are an error. Recompute any result from <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>^</code> or a function such as <code><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp()</a></code> on a multivariate distribution. <code><a href="../reference/affine_transform.html">affine_transform()</a></code>, <code><a href="../reference/marginal.html">marginal()</a></code> and <code><a href="../reference/conditional.html">conditional()</a></code> were not affected.</li>
+<li>Loading the package made <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> return 0 for every object in the session that has no <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> method. It now does so only for plain numbers, and other objects give the usual error.</li>
+<li>
+<code>log(x, base = 2)</code>, <code>round(x, digits = 2)</code> and similar calls dropped the extra argument.</li>
+<li>
+<code><a href="../reference/cdf.html">cdf()</a></code> of an <code>mvn</code> ignored <code>lower.tail = FALSE</code>, and <code><a href="../reference/cdf.html">cdf()</a></code> of a mixture was wrong with <code>log.p = TRUE</code>.</li>
+<li>
+<code><a href="https://rdrr.io/r/stats/density.html" class="external-link">density()</a></code> of a mixture with <code>log = TRUE</code> returned <code>-Inf</code> in the far tails, and <code><a href="../reference/conditional.html">conditional()</a></code> of a mixture failed when the given value was far from every component.</li>
+<li>Unary minus failed for every distribution except normal and uniform.</li>
+<li>
+<code><a href="https://rdrr.io/r/stats/density.html" class="external-link">density()</a></code> of a continuous expression without a closed form is 0 almost everywhere, because it counts exact matches among samples. It now warns and suggests what to use instead.</li>
+<li>The help pages, README and vignette now say that operands are always treated as independent, so <code>x - x</code> is not 0. They also no longer say that <code><a href="../reference/clt.html">clt()</a></code> describes a standardized mean: its limit keeps the variance of the base distribution.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="1.0.0" id="algebraicdist-100">algebraic.dist 1.0.0<small>2026-03-18</small><a class="anchor" aria-label="anchor" href="#algebraicdist-100"></a></h2>
+<ul><li>First release with a stable interface.</li>
+<li>Functions returned by <code><a href="../reference/sampler.html">sampler()</a></code>, <code><a href="https://rdrr.io/r/stats/density.html" class="external-link">density()</a></code>, <code><a href="../reference/cdf.html">cdf()</a></code> and similar no longer accept overrides of the distribution’s parameters.</li>
+<li>Fixed a spurious warning from the CDF of <code>mvn</code>.</li>
+<li>Added default <code><a href="../reference/nparams.html">nparams()</a></code>, <code><a href="../reference/hazard.html">hazard()</a></code> and <code><a href="../reference/surv.html">surv()</a></code> methods, and <code><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim()</a></code> for expression distributions.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="0.9.1" id="algebraicdist-091">algebraic.dist 0.9.1<small>2026-02-27</small><a class="anchor" aria-label="anchor" href="#algebraicdist-091"></a></h2>
 <div class="section level3">
-<h3 id="unified-fallback-layer-0-9-0">Unified Fallback Layer<a class="anchor" aria-label="anchor" href="#unified-fallback-layer-0-9-0"></a></h3>
+<h3 id="new-generics-0-9-1">New Generics<a class="anchor" aria-label="anchor" href="#new-generics-0-9-1"></a></h3>
+<ul><li>
+<code><a href="../reference/as_dist.html">as_dist()</a></code> — S3 generic for converting objects (e.g., fitted models) into <code>dist</code> objects. Identity method for <code>dist</code>; designed as an extension point for downstream packages</li>
+</ul></div>
+<div class="section level3">
+<h3 id="unified-fallback-layer-0-9-1">Unified Fallback Layer<a class="anchor" aria-label="anchor" href="#unified-fallback-layer-0-9-1"></a></h3>
 <ul><li>
 <code>realized_dist</code> subclass of <code>empirical_dist</code> — preserves provenance (source distribution, sample count) when materializing via Monte Carlo</li>
 <li>
@@ -75,7 +109,7 @@
 <code>conditional.dist</code> and <code>rmap.dist</code> now route through <code><a href="../reference/ensure_realized.html">ensure_realized()</a></code> for consistent provenance</li>
 </ul></div>
 <div class="section level3">
-<h3 id="new-simplification-rules-0-9-0">New Simplification Rules<a class="anchor" aria-label="anchor" href="#new-simplification-rules-0-9-0"></a></h3>
+<h3 id="new-simplification-rules-0-9-1">New Simplification Rules<a class="anchor" aria-label="anchor" href="#new-simplification-rules-0-9-1"></a></h3>
 <ul><li>
 <code>Uniform(a,b) + c</code> → <code>Uniform(a+c, b+c)</code> (location shift)</li>
 <li>
@@ -95,27 +129,27 @@
 <code>-Uniform(a,b)</code> → <code>Uniform(-b, -a)</code> (unary negation)</li>
 </ul></div>
 <div class="section level3">
-<h3 id="new-operators-0-9-0">New Operators<a class="anchor" aria-label="anchor" href="#new-operators-0-9-0"></a></h3>
+<h3 id="new-operators-0-9-1">New Operators<a class="anchor" aria-label="anchor" href="#new-operators-0-9-1"></a></h3>
 <ul><li>
 <code>/.dist</code> — Division operator: <code>dist / scalar</code> delegates to scalar multiplication rules; <code>scalar / dist</code> and <code>dist / dist</code> create <code>edist</code>
 </li>
 </ul></div>
 <div class="section level3">
-<h3 id="mvn-algebra-0-9-0">MVN Algebra<a class="anchor" aria-label="anchor" href="#mvn-algebra-0-9-0"></a></h3>
+<h3 id="mvn-algebra-0-9-1">MVN Algebra<a class="anchor" aria-label="anchor" href="#mvn-algebra-0-9-1"></a></h3>
 <ul><li>
 <code>conditional.mvn</code> — closed-form Schur complement conditioning with <code>given_indices</code>/<code>given_values</code>, or predicate-based MC fallback</li>
 <li>
 <code>affine_transform(x, A, b)</code> — compute AX + b for normal/MVN distributions (exact)</li>
 </ul></div>
 <div class="section level3">
-<h3 id="mixture-multivariate-0-9-0">Mixture Multivariate<a class="anchor" aria-label="anchor" href="#mixture-multivariate-0-9-0"></a></h3>
+<h3 id="mixture-multivariate-0-9-1">Mixture Multivariate<a class="anchor" aria-label="anchor" href="#mixture-multivariate-0-9-1"></a></h3>
 <ul><li>
 <code>marginal.mixture</code> — marginal of mixture is mixture of marginals (exact)</li>
 <li>
 <code>conditional.mixture</code> — Bayes’ rule weight update for mixture-of-MVN conditioning, with predicate-based MC fallback</li>
 </ul></div>
 <div class="section level3">
-<h3 id="limiting-distributions-0-9-0">Limiting Distributions<a class="anchor" aria-label="anchor" href="#limiting-distributions-0-9-0"></a></h3>
+<h3 id="limiting-distributions-0-9-1">Limiting Distributions<a class="anchor" aria-label="anchor" href="#limiting-distributions-0-9-1"></a></h3>
 <ul><li>
 <code>clt(base_dist)</code> — CLT limiting distribution: Normal(0, Var) or MVN(0, Σ)</li>
 <li>

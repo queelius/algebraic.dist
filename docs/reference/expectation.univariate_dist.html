@@ -18,7 +18,7 @@ for retrieving the lower and upper bounds."><!-- mathjax --><script src="https:/
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">algebraic.dist</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.1.0</span>
       </span>
     </div>
 
@@ -93,13 +93,26 @@ for retrieving the lower and upper bounds.</p>
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
 <dd><p>An (optional) list of control parameters for <code>integrate</code> or
-<code>expectation_data</code> (if <code>x</code> is not continuous)</p></dd>
+<code>expectation_data</code> (if <code>x</code> is not continuous). For <code>integrate</code>,
+<code>rel.tol</code> and <code>abs.tol</code> both default to 1e-4, so lower
+<code>abs.tol</code> when the expectation itself is that small, such as
+the probability of a rare event.</p></dd>
 
 </dl></div>
     <div id="value">
     <h2>Value</h2>
-    <p>The expected value (numeric scalar), or the full
-<code><a href="https://rdrr.io/r/stats/integrate.html" class="external-link">integrate()</a></code> result if <code>compute_stats = TRUE</code>.</p>
+    <p>The expected value (numeric scalar). If <code>compute_stats = TRUE</code>,
+an <code><a href="https://rdrr.io/r/stats/integrate.html" class="external-link">integrate()</a></code> result whose value, error bound and number of
+subdivisions are totals over the pieces.</p>
+    </div>
+    <div id="details">
+    <h2>Details</h2>
+    <p>For a continuous distribution the integral is computed piece by piece
+between quantiles from <code><a href="inv_cdf.html">inv_cdf</a></code>, so its accuracy does not depend
+on where the distribution sits or on its units. A mixture is integrated one
+component at a time. If <code>x</code> has no <code>inv_cdf</code> method, the whole
+support is integrated at once, and a warning is raised when the density does
+not integrate to 1, because the expectation is then unreliable.</p>
     </div>
 
     <div id="ref-examples">

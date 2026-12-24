@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">algebraic.dist</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.1.0</span>
       </span>
     </div>
 
@@ -87,7 +87,10 @@
 </dl></div>
     <div id="value">
     <h2>Value</h2>
-    <p>A function computing the multivariate normal CDF.</p>
+    <p>A function <code>function(q, lower.tail = TRUE, log.p = FALSE, ...)</code>
+computing the multivariate normal CDF, the probability that every
+coordinate is at most its <code>q</code>. With <code>lower.tail = FALSE</code> it
+returns one minus that probability, as <code><a href="surv.html">surv</a></code> does.</p>
     </div>
 
     <div id="ref-examples">
@@ -95,7 +98,6 @@
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">X</span> <span class="op">&lt;-</span> <span class="fu"><a href="mvn.html">mvn</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="cn">F</span> <span class="op">&lt;-</span> <span class="fu"><a href="cdf.html">cdf</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">F</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>error (1e-15): Normal Completion</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.25</span>
 </code></pre></div>
     </div>

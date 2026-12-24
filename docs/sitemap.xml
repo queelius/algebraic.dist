@@ -13,6 +13,8 @@
 <url><loc>/news/index.html</loc></url>
 <url><loc>/reference/Math.dist.html</loc></url>
 <url><loc>/reference/affine_transform.html</loc></url>
+<url><loc>/reference/algebraic.dist-package.html</loc></url>
+<url><loc>/reference/as_dist.html</loc></url>
 <url><loc>/reference/beta_dist.html</loc></url>
 <url><loc>/reference/cdf.beta_dist.html</loc></url>
 <url><loc>/reference/cdf.chi_squared.html</loc></url>
@@ -54,6 +56,7 @@
 <url><loc>/reference/dim.beta_dist.html</loc></url>
 <url><loc>/reference/dim.chi_squared.html</loc></url>
 <url><loc>/reference/dim.countable_set.html</loc></url>
+<url><loc>/reference/dim.edist.html</loc></url>
 <url><loc>/reference/dim.empirical_dist.html</loc></url>
 <url><loc>/reference/dim.exponential.html</loc></url>
 <url><loc>/reference/dim.finite_set.html</loc></url>
@@ -268,6 +271,7 @@
 <url><loc>/reference/vcov.mixture.html</loc></url>
 <url><loc>/reference/vcov.mvn.html</loc></url>
 <url><loc>/reference/vcov.normal.html</loc></url>
+<url><loc>/reference/vcov.numeric.html</loc></url>
 <url><loc>/reference/vcov.poisson_dist.html</loc></url>
 <url><loc>/reference/vcov.uniform_dist.html</loc></url>
 <url><loc>/reference/vcov.univariate_dist.html</loc></url>

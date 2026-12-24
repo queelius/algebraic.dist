@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="index.html">algebraic.dist</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.1.0</span>
       </span>
     </div>
 
@@ -92,36 +92,37 @@
 <ul><li>
 <strong><code>univariate_dist</code></strong>: Single-dimensional distributions
 <ul><li>
-<code>normal</code>: Univariate normal distribution</li>
-<li>
-<code>exponential</code>: Exponential distribution</li>
+<code>normal</code>, <code>exponential</code>, <code>gamma_dist</code>, <code>weibull_dist</code>, <code>chi_squared</code>, <code>uniform_dist</code>, <code>beta_dist</code>, <code>lognormal</code>, <code>poisson_dist</code>
+</li>
 </ul></li>
 <li>
 <strong><code>multivariate_dist</code></strong>: Multi-dimensional distributions
 <ul><li>
 <code>mvn</code>: Multivariate normal distribution</li>
-<li>
-<code>empirical_dist</code>: Empirical/bootstrap distribution from data</li>
 </ul></li>
+<li>
+<code>empirical_dist</code>: Empirical/bootstrap distribution from data, univariate or multivariate. <code>realized_dist</code> is a subclass that remembers its source</li>
+<li>
+<code>mixture</code>: Takes the univariate/multivariate and continuous/discrete classes that all its components share</li>
 <li>
 <strong><code>edist</code></strong>: Expression distributions (lazy composition)
 <ul><li>Wraps expressions like <code>x + y</code> where x, y are distributions</li>
-<li>Enables algebraic operations: <code>+</code>, <code>-</code> on dist objects</li>
-<li>Supports deferred evaluation and potential simplification</li>
+<li>Enables <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>^</code>, math functions, <code>min</code>, <code>max</code> on dist objects</li>
+<li>Operands are always treated as independent, even a repeated object</li>
 </ul></li>
 </ul></li>
 </ul></div>
 <div class="section level3">
 <h3 id="distribution-types">Distribution Types<a class="anchor" aria-label="anchor" href="#distribution-types"></a></h3>
 <ul><li>
-<strong><code>continuous_dist</code></strong>: Continuous distributions (normal, mvn, exponential)</li>
+<strong><code>continuous_dist</code></strong>: Continuous distributions (normal, mvn, exponential, …)</li>
 <li>
-<strong><code>discrete_dist</code></strong>: Discrete distributions (empirical_dist)</li>
+<strong><code>discrete_dist</code></strong>: Discrete distributions (poisson_dist, empirical_dist)</li>
 </ul></div>
 <div class="section level3">
 <h3 id="support-classes-r6">Support Classes (R6)<a class="anchor" aria-label="anchor" href="#support-classes-r6"></a></h3>
 <p>Support objects represent the set of values a distribution can realize. All supports must implement: - <code>has(x)</code>: Check if value(s) are in the support - <code><a href="reference/infimum.html">infimum()</a></code>: Get the infimum (minimum) - <code><a href="reference/supremum.html">supremum()</a></code>: Get the supremum (maximum) - <code><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim()</a></code>: Get the dimension</p>
-<p>Implementations: - <strong><code>finite_set</code></strong>: Finite discrete sets (used for empirical distributions) - <strong><code>interval</code></strong>: Continuous intervals with open/closed bounds (used for continuous distributions)</p>
+<p>Implementations: - <strong><code>finite_set</code></strong>: Finite discrete sets (used for empirical distributions) - <strong><code>countable_set</code></strong>: Integers from a lower bound upwards (used for Poisson) - <strong><code>interval</code></strong>: Continuous intervals with open/closed bounds (used for continuous distributions)</p>
 </div>
 </div>
 <div class="section level2">
@@ -146,7 +147,7 @@
 <li>
 <code>sup(x)</code>: Support of the distribution</li>
 <li>
-<code>simplify(x)</code>: Simplify distribution expressions (stub for future work)</li>
+<code>simplify(x)</code>: Rewrite an expression to a closed form when a rule applies</li>
 </ul></div>
 <div class="section level2">
 <h2 id="development-commands">Development Commands<a class="anchor" aria-label="anchor" href="#development-commands"></a></h2>
@@ -184,24 +185,11 @@
 </div>
 <div class="section level3">
 <h3 id="testing">Testing<a class="anchor" aria-label="anchor" href="#testing"></a></h3>
-<p><strong>IMPORTANT</strong>: This package currently has <strong>no tests directory</strong>.</p>
-<p>When creating the test infrastructure:</p>
+<p>Tests are in <code>tests/testthat/</code>, one file per distribution or topic.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Create tests directory structure</span></span>
-<span><span class="fu">usethis</span><span class="fu">::</span><span class="fu"><a href="https://usethis.r-lib.org/reference/use_testthat.html" class="external-link">use_testthat</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Create a test file for a specific module</span></span>
-<span><span class="fu">usethis</span><span class="fu">::</span><span class="fu"><a href="https://usethis.r-lib.org/reference/use_r.html" class="external-link">use_test</a></span><span class="op">(</span><span class="st">"empirical_dist"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Run all tests</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/test.html" class="external-link">test</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Run test coverage</span></span>
-<span><span class="fu">covr</span><span class="fu">::</span><span class="fu"><a href="http://covr.r-lib.org/reference/package_coverage.html" class="external-link">package_coverage</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Run a single test file</span></span>
-<span><span class="fu">testthat</span><span class="fu">::</span><span class="fu"><a href="https://testthat.r-lib.org/reference/test_file.html" class="external-link">test_file</a></span><span class="op">(</span><span class="st">"tests/testthat/test-empirical_dist.R"</span><span class="op">)</span></span></code></pre></div>
-<p>Per user’s global instructions, always: 1. Run unit and integration tests after changes 2. Think up new tests for new features 3. Run test coverage to identify gaps</p>
+<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/test.html" class="external-link">test</a></span><span class="op">(</span><span class="op">)</span>                    <span class="co"># full suite, a few seconds</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/test.html" class="external-link">test</a></span><span class="op">(</span>filter <span class="op">=</span> <span class="st">"^mvn$"</span><span class="op">)</span>    <span class="co"># one file: test-mvn.R</span></span>
+<span><span class="fu">covr</span><span class="fu">::</span><span class="fu"><a href="https://covr.r-lib.org/reference/package_coverage.html" class="external-link">package_coverage</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="vignettes-and-website">Vignettes and Website<a class="anchor" aria-label="anchor" href="#vignettes-and-website"></a></h3>
@@ -234,7 +222,7 @@
 </div>
 <div class="section level3">
 <h3 id="expression-distributions-edist">Expression Distributions (<code>edist</code>)<a class="anchor" aria-label="anchor" href="#expression-distributions-edist"></a></h3>
-<p>Located in <code>R/edist.R</code> and <code>R/algebra.R</code>: - <code>edist</code> objects store an expression <code>e</code> and a list of distributions <code>vars</code> - When sampled, they evaluate the expression against samples from component distributions - Created via algebraic operations: <code>x + y</code> where x, y are <code>dist</code> objects - Class names are dynamically generated to include the expression and component types (e.g., <code>"x_+_y_normal_exponential"</code>) - <strong>Simplification is planned but not yet implemented</strong> (see <code>R/algebra.R:40-49</code>) - <code><a href="reference/simplify.edist.html">simplify.edist()</a></code> currently just returns the object unchanged</p>
+<p>Located in <code>R/edist.R</code> and <code>R/algebra.R</code>: - <code>edist</code> objects store an expression <code>e</code> and a list of distributions <code>vars</code> - When sampled, they evaluate the expression against samples from component distributions - Created via algebraic operations: <code>x + y</code> where x, y are <code>dist</code> objects - The first class names are generated from the expression and component types. Do not rely on them - Every operator calls <code><a href="reference/simplify.edist.html">simplify.edist()</a></code> (<code>R/algebra.R</code>), which holds the rules and returns the <code>edist</code> unchanged when none applies. There are no rules for <code>mvn</code>: use <code><a href="reference/affine_transform.html">affine_transform()</a></code> for exact results - Moments, <code><a href="reference/cdf.html">cdf()</a></code>, <code><a href="reference/inv_cdf.html">inv_cdf()</a></code>, <code><a href="reference/conditional.html">conditional()</a></code> and <code><a href="reference/rmap.html">rmap()</a></code> go through one cached Monte Carlo sample (<code><a href="reference/ensure_realized.html">ensure_realized()</a></code>). <code><a href="https://rdrr.io/r/stats/density.html" class="external-link">density()</a></code> of a continuous expression is 0 almost everywhere, so it warns. There is no <code><a href="reference/surv.html">surv()</a></code> or <code><a href="reference/hazard.html">hazard()</a></code></p>
 </div>
 <div class="section level3">
 <h3 id="empirical-distributions">Empirical Distributions<a class="anchor" aria-label="anchor" href="#empirical-distributions"></a></h3>
@@ -242,7 +230,7 @@
 </div>
 <div class="section level3">
 <h3 id="monte-carlo-approximations">Monte Carlo Approximations<a class="anchor" aria-label="anchor" href="#monte-carlo-approximations"></a></h3>
-<p>Default fallback for generic <code>dist</code> operations: - Generic <code>dist</code> objects use MC estimation for <code><a href="reference/conditional.html">conditional()</a></code> and <code><a href="reference/rmap.html">rmap()</a></code> - <strong>Default sample size</strong>: <code>n = 10000</code> (see <code>R/dist.R</code>) - <code><a href="reference/expectation.html">expectation()</a></code> accepts a <code>control</code> list parameter: - <code>control$n</code>: Number of MC samples (default: 10000) - <code>control$compute_stats</code>: Whether to compute CIs (default: FALSE) - <code>control$alpha</code>: Significance level for CI (default: 0.05) - When <code>compute_stats=TRUE</code>, returns list with <code>value</code>, <code>ci</code>, and <code>n</code> - Uses CLT for confidence intervals in <code><a href="reference/expectation_data.html">expectation_data()</a></code> (see <code>R/utils.R</code>)</p>
+<p>Default fallback for generic <code>dist</code> operations: - Generic <code>dist</code> objects use MC estimation for <code><a href="reference/conditional.html">conditional()</a></code> and <code><a href="reference/rmap.html">rmap()</a></code> - <code><a href="reference/expectation.html">expectation()</a></code> of a continuous univariate distribution is numerical, not MC. It integrates between quantiles, so give a new continuous class an <code><a href="reference/inv_cdf.html">inv_cdf()</a></code> method - <strong>Default sample size</strong>: <code>n = 10000</code> (see <code>R/dist.R</code>) - <code><a href="reference/expectation.html">expectation()</a></code> accepts a <code>control</code> list parameter: - <code>control$n</code>: Number of MC samples (default: 10000) - <code>control$compute_stats</code>: Whether to compute CIs (default: FALSE) - <code>control$alpha</code>: Significance level for CI (default: 0.05) - When <code>compute_stats=TRUE</code>, returns list with <code>value</code>, <code>ci</code>, and <code>n</code> - Uses CLT for confidence intervals in <code><a href="reference/expectation_data.html">expectation_data()</a></code> (see <code>R/utils.R</code>)</p>
 </div>
 <div class="section level3">
 <h3 id="sampler-pattern">Sampler Pattern<a class="anchor" aria-label="anchor" href="#sampler-pattern"></a></h3>
@@ -256,17 +244,8 @@
 <span></span>
 <span><span class="co"># For univariate: returns vector of length n</span></span>
 <span><span class="co"># For multivariate: returns n×d matrix (rows = observations)</span></span></code></pre></div>
-<p>This pattern enables: - Lazy evaluation (sampler is created once, called multiple times) - Consistent interface across all distribution types - Composition in <code>edist</code> (see <code><a href="reference/sampler.edist.html">sampler.edist()</a></code> in <code>R/edist.R:85-119</code>)</p>
+<p>This pattern enables: - Lazy evaluation (sampler is created once, called multiple times) - Consistent interface across all distribution types - Composition in <code>edist</code> (see <code><a href="reference/sampler.edist.html">sampler.edist()</a></code> in <code>R/edist.R</code>)</p>
 </div>
-<div class="section level3">
-<h3 id="future-direction">Future Direction<a class="anchor" aria-label="anchor" href="#future-direction"></a></h3>
-<p>Per README.Rmd, planned features include:</p>
-<ul><li>Automatic simplification of composed distributions (e.g., sum of normals → normal)</li>
-<li>Lazy expression trees that simplify to closed forms when possible</li>
-<li>Limiting distributions (see <code>limit.edist()</code> stub in <code>R/algebra.R:60-65</code>)</li>
-<li>Automatic deduction of moments and properties</li>
-<li>Moving code from <code>algebraic.mle</code> and <code>likelihood.model</code> packages to this package</li>
-</ul></div>
 </div>
 </div>
 

@@ -19,7 +19,7 @@ when possible (e.g., normal - normal = normal, normal - scalar = normal)."><!-- 
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">algebraic.dist</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.1.0</span>
       </span>
     </div>
 
@@ -92,6 +92,17 @@ when possible (e.g., normal - normal = normal, normal - scalar = normal).</p>
     <div id="value">
     <h2>Value</h2>
     <p>A simplified distribution or <code>edist</code> if no closed form exists</p>
+    </div>
+    <div id="independence">
+    <h2>Independence</h2>
+
+
+<p>Every operand is treated as independent of the others, even when the same
+object appears twice. So <code>x - x</code> has twice the variance of <code>x</code>
+instead of being 0, and <code>x + x</code> differs from <code>2 * x</code>. For
+correlated quantities, such as two marginals of one multivariate normal or
+two parameters from the same fit, use <code><a href="affine_transform.html">affine_transform</a></code> or
+<code><a href="rmap.html">rmap</a></code> on the joint distribution.</p>
     </div>
 
     <div id="ref-examples">

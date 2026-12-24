@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">algebraic.dist</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.1.0</span>
       </span>
     </div>
 
@@ -82,25 +82,9 @@
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional arguments to pass to the generated function that will
-be fixed during all calls.</p></dd>
+<dd><p>Additional arguments passed to <code>rmvnorm</code> on every call.</p></dd>
 
 </dl></div>
-    <div id="value">
-    <h2>Value</h2>
-    <p>A function that samples from the <code>mvn</code> distribution. It accepts as
-input:
-- <code>n</code>: number of samples to generate. Defaults to 1.
-- <code>mu</code>: a vector denoting the population mean. Defaults to the mean
-of <code>x</code> (an <code>mvn</code> object)
-- <code>sigma</code>: a matrix denoting the covariance of observations.
-Defaults to the variance-covariance of <code>x</code>.
-- <code>p</code>: probability region to sample from. Defaults to 1, which
-corresponds to the entire distribution.
-<code>sample_mvn_region</code> method. It's used when <code>p</code> is less than 1.
-- <code>...</code>: any additional parameters to pass to <code>rmvnorm</code> or
-<code>sample_mvn_region</code> which can be different during each call.</p>
-    </div>
 
     <div id="ref-examples">
     <h2>Examples</h2>

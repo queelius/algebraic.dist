@@ -32,7 +32,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">algebraic.dist</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.1.0</span>
       </span>
     </div>
 
@@ -245,7 +245,10 @@ where
 The result is:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>∼</mo><mtext mathvariant="normal">MVN</mtext><mrow><mo stretchy="true" form="prefix">(</mo><mi>A</mi><mi>μ</mi><mo>+</mo><mi>b</mi><mo>,</mo><mspace width="0.278em"></mspace><mspace width="0.278em"></mspace><mi>A</mi><mi>Σ</mi><msup><mi>A</mi><mi>⊤</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Y \sim \text{MVN}(A\mu + b,\;\; A \Sigma A^\top)</annotation></semantics></math></p>
 <p>This is a closed-form operation that returns a new MVN (or
-<code>normal</code> if the result is one-dimensional).</p>
+<code>normal</code> if the result is one-dimensional). The operators
+<code>+</code>, <code>-</code>, <code>*</code> and <code>/</code> also
+accept MVN objects and work coordinate by coordinate, but they treat the
+operands as independent and return a Monte Carlo <code>edist</code>.</p>
 <div class="section level3">
 <h3 id="portfolio-example">Portfolio example<a class="anchor" aria-label="anchor" href="#portfolio-example"></a>
 </h3>

@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">algebraic.dist</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.1.0</span>
       </span>
     </div>
 
@@ -87,13 +87,8 @@
 </dl></div>
     <div id="value">
     <h2>Value</h2>
-    <p>A function that computes the cdf of the normal distribution.
-It accepts as input a parameter vector <code>q</code>, a mean vector <code>mu</code>,
-a variance <code>var</code>, and a <code>log</code> argument
-determining whether to compute the log of the cdf. By default,
-<code>mu</code> and <code>var</code> are the mean and variance of object <code>x</code> and <code>log</code>
-is <code>FALSE</code>. Finally, it accepts additional arguments <code>...</code> to
-pass to the <code>pnorm</code> function.</p>
+    <p>A function <code>function(q, lower.tail = TRUE, log.p = FALSE, ...)</code>
+that computes the cdf (or log-cdf) of the normal distribution at <code>q</code>.</p>
     </div>
 
     <div id="ref-examples">

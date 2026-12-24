@@ -18,7 +18,7 @@ when mathematical identities apply. Supported rules include:"><!-- mathjax --><s
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">algebraic.dist</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.9.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.1.0</span>
       </span>
     </div>
 
@@ -106,7 +106,7 @@ when mathematical identities apply. Supported rules include:</p>
 <li><p>Uniform(a, b) - c -&gt; Uniform(a - c, b - c)</p></li>
 <li><p>Normal(0, 1) ^ 2 -&gt; ChiSquared(1)</p></li>
 <li><p>exp(Normal(mu, v)) -&gt; LogNormal(mu, sqrt(v))</p></li>
-<li><p>log(LogNormal(ml, sl)) -&gt; Normal(ml, sl^2)</p></li>
+<li><p>log(LogNormal(ml, sl)) -&gt; Normal(ml, sl^2), rescaled for other bases</p></li>
 </ul><p>Two-variable:</p><ul><li><p>Normal + Normal -&gt; Normal</p></li>
 <li><p>Normal - Normal -&gt; Normal</p></li>
 <li><p>Gamma + Gamma (same rate) -&gt; Gamma</p></li>
