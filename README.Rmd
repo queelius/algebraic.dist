@@ -81,11 +81,8 @@ continuous: use `cdf()`, or `stats::density()` on draws from `sampler()`.
 Every operand is treated as independent of the others, even when the same object
 appears twice. So `x - x` is not 0, and `x + x` differs from `2 * x`:
 
-```{r, include = FALSE}
+```{r, message = FALSE}
 library(algebraic.dist)
-```
-
-```{r}
 x <- normal(0, 1)
 c(vcov(x - x), vcov(x + x), vcov(2 * x))
 ```

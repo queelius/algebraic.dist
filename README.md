@@ -89,6 +89,7 @@ same object appears twice. So `x - x` is not 0, and `x + x` differs from
 `2 * x`:
 
 ``` r
+library(algebraic.dist)
 x <- normal(0, 1)
 c(vcov(x - x), vcov(x + x), vcov(2 * x))
 #> [1] 2 2 4
