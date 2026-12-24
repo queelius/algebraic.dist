@@ -120,13 +120,20 @@ dim.edist <- function(x) {
 }
 
 #' Method for obtaining the sampler of an `edist` object.
+#'
+#' Operands are drawn independently of each other. The expression is evaluated
+#' once per draw. A multivariate operand contributes a whole vector to each
+#' draw, so arithmetic is coordinate by coordinate, and a univariate operand is
+#' applied to every coordinate. Multivariate operands must have equal dimension.
+#'
 #' @param x The `edist` object to obtain the sampler of.
 #' @param ... Additional arguments to pass into each of the `sampler`
 #'            function generators.
 #' @return A function that takes a number of samples `n`, `...`
 #'         which is passed into the expression `x$e` and returns
 #'         the result of applying the expression `x$e` to the
-#'         sampled values.
+#'         sampled values: a vector of length `n`, or a matrix with one row
+#'         per draw if the expression is multivariate.
 #' @examples
 #' \donttest{
 #' set.seed(1)
@@ -137,21 +144,43 @@ dim.edist <- function(x) {
 #' }
 #' @export
 sampler.edist <- function(x, ...) {
-  samplers <- lapply(x$vars, sampler, ...)
-  cnames <- names(x$vars)
+  samplers <- lapply(x$vars, function(v) {
+    if (is.numeric(v)) {
+      function(n, ...) matrix(v, nrow = n, ncol = length(v), byrow = TRUE)
+    } else {
+      sampler(v, ...)
+    }
+  })
 
-  function(n = 1, ...) {
-    samples <- sapply(samplers, function(s) s(n, ...))
-    if (!is.matrix(samples)) samples <- matrix(samples, nrow = 1)
-    colnames(samples) <- cnames
-
-    esamples <- vector("list", nrow(samples))
-    for (i in seq_len(nrow(samples))) {
-      esamples[[i]] <- base::eval(x$e, envir = as.list(samples[i, ]))
+  draw <- function(n = 1, ...) {
+    if (n == 0) {
+      # the shape of the result is only known from evaluating the expression
+      one <- draw(1, ...)
+      return(if (is.matrix(one)) one[0, , drop = FALSE] else one[0])
     }
 
-    if (is.matrix(esamples[[1]])) do.call(rbind, esamples) else unlist(esamples)
+    # one n-row matrix per operand, so that coordinates stay separate
+    samples <- lapply(samplers, function(s) {
+      draws <- s(n, ...)
+      if (is.matrix(draws)) draws else matrix(draws, nrow = n)
+    })
+    dims <- vapply(samples, ncol, integer(1))
+    if (length(unique(dims[dims > 1])) > 1) {
+      stop("operands have different dimensions: ",
+           paste(dims, collapse = ", "))
+    }
+
+    esamples <- lapply(seq_len(n), function(i) {
+      base::eval(x$e, envir = lapply(samples, function(s) s[i, ]))
+    })
+
+    if (is.matrix(esamples[[1]]) || length(esamples[[1]]) > 1) {
+      do.call(rbind, esamples)
+    } else {
+      unlist(esamples)
+    }
   }
+  draw
 }
 
 
@@ -161,6 +190,14 @@ sampler.edist <- function(x, ...) {
 #' Creates an expression distribution and automatically simplifies to
 #' closed form when possible (e.g., normal + normal = normal,
 #' normal + scalar = normal with shifted mean).
+#'
+#' @section Independence:
+#' Every operand is treated as independent of the others, even when the same
+#' object appears twice. So \code{x - x} has twice the variance of \code{x}
+#' instead of being 0, and \code{x + x} differs from \code{2 * x}. For
+#' correlated quantities, such as two marginals of one multivariate normal or
+#' two parameters from the same fit, use \code{\link{affine_transform}} or
+#' \code{\link{rmap}} on the joint distribution.
 #'
 #' @param x A `dist` object or numeric scalar
 #' @param y A `dist` object or numeric scalar
@@ -190,6 +227,8 @@ sampler.edist <- function(x, ...) {
 #' Unary: returns negated distribution (e.g., -N(mu, var) = N(-mu, var))
 #' Binary: creates expression distribution and simplifies to closed form
 #' when possible (e.g., normal - normal = normal, normal - scalar = normal).
+#'
+#' @inheritSection +.dist Independence
 #'
 #' @param x A `dist` object or numeric scalar
 #' @param y A `dist` object or numeric scalar (optional for unary negation)
@@ -230,6 +269,8 @@ sampler.edist <- function(x, ...) {
 #' Multiplication of distribution objects.
 #'
 #' Handles scalar * dist, dist * scalar, and dist * dist.
+#' @inheritSection +.dist Independence
+#'
 #' @param x first operand
 #' @param y second operand
 #' @return A simplified distribution or edist
@@ -257,6 +298,8 @@ sampler.edist <- function(x, ...) {
 
 #' Power operator for distribution objects.
 #'
+#' @inheritSection +.dist Independence
+#'
 #' @param x a dist object (base)
 #' @param y a numeric scalar (exponent)
 #' @return A simplified distribution or edist
@@ -276,6 +319,8 @@ sampler.edist <- function(x, ...) {
 #'
 #' Handles dist / scalar (delegates to dist * (1/scalar)),
 #' scalar / dist, and dist / dist.
+#' @inheritSection +.dist Independence
+#'
 #' @param x first operand
 #' @param y second operand
 #' @return A simplified distribution or edist
@@ -301,7 +346,8 @@ sampler.edist <- function(x, ...) {
 #'
 #' Handles exp(), log(), sqrt(), abs(), cos(), sin(), etc.
 #' @param x a dist object
-#' @param ... additional arguments
+#' @param ... additional arguments for the function, such as `base` for
+#'   `log()` or `digits` for `round()`
 #' @return A simplified distribution or edist
 #' @examples
 #' # exp(Normal) simplifies to LogNormal
@@ -314,7 +360,7 @@ sampler.edist <- function(x, ...) {
 #' @export
 Math.dist <- function(x, ...) {
   op <- .Generic
-  expr <- substitute(OP(x), list(OP = as.name(op)))
+  expr <- as.call(c(list(as.name(op), quote(x)), list(...)))
   simplify(edist(expr, list(x = x)))
 }
 
@@ -329,6 +375,8 @@ make_elementwise_edist <- function(fn_name, dists) {
 #' Summary group generic for distribution objects.
 #'
 #' Handles sum(), prod(), min(), max() of distributions.
+#' @inheritSection +.dist Independence
+#'
 #' @param ... dist objects
 #' @param na.rm ignored
 #' @return A simplified distribution or edist
@@ -393,7 +441,11 @@ cdf.edist <- function(x, ...) {
 #' Density for expression distributions.
 #'
 #' Falls back to \code{\link{realize}} and delegates to
-#' \code{\link{density.empirical_dist}}.
+#' \code{\link{density.empirical_dist}}, which gives the share of sampled values
+#' exactly equal to the argument. That is useful for discrete expressions only.
+#' For a continuous expression it is 0 almost everywhere, and a warning says so.
+#' Use \code{\link{cdf}} for probabilities, or estimate the density from draws
+#' with \code{stats::density(sampler(x)(10000))}.
 #'
 #' @param x An \code{edist} object.
 #' @param ... Additional arguments forwarded to \code{density.empirical_dist}.
@@ -401,12 +453,20 @@ cdf.edist <- function(x, ...) {
 #' @examples
 #' \donttest{
 #' set.seed(1)
-#' z <- normal(0, 1) * exponential(1)
+#' z <- poisson_dist(3) - poisson_dist(2)
 #' fz <- density(z)
+#' fz(1)
 #' }
 #' @export
 density.edist <- function(x, ...) {
-  density(ensure_realized(x), ...)
+  realized <- ensure_realized(x)
+  if (anyDuplicated(obs(realized)) == 0) {
+    warning("'", paste(deparse(x$e), collapse = " "),
+            "' has no closed form and looks continuous, so density() is 0 ",
+            "almost everywhere; use cdf(), or stats::density() on draws from ",
+            "sampler()", call. = FALSE)
+  }
+  density(realized, ...)
 }
 
 #' Support for expression distributions.

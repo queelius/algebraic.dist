@@ -263,7 +263,10 @@ dim.mvn <- function(x) {
 #' Method for obtaining the CDF of a `mvn` object.
 #' @param x The object to obtain the CDF of
 #' @param ... Additional arguments to pass (not used)
-#' @return A function computing the multivariate normal CDF.
+#' @return A function \code{function(q, lower.tail = TRUE, log.p = FALSE, ...)}
+#'   computing the multivariate normal CDF, the probability that every
+#'   coordinate is at most its \code{q}. With \code{lower.tail = FALSE} it
+#'   returns one minus that probability, as \code{\link{surv}} does.
 #' @examples
 #' X <- mvn(c(0, 0), diag(2))
 #' F <- cdf(X)
@@ -281,6 +284,7 @@ cdf.mvn <- function(x, ...) {
                             abs_error, attr(p, "msg")))
         }
         p <- as.numeric(p)
+        if (!lower.tail) p <- 1 - p
         if (log.p) log(p) else p
     }
 }

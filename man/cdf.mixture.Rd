@@ -12,7 +12,8 @@
 \item{...}{Additional arguments (not used).}
 }
 \value{
-A function \code{function(q, ...)} returning the CDF at \code{q}.
+A function \code{function(q, log.p = FALSE, ...)} returning the CDF
+(or log-CDF) at \code{q}.
 }
 \description{
 Returns a function that evaluates the mixture CDF at given points.

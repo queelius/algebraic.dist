@@ -220,6 +220,14 @@ test_that("print.mvn produces output without error", {
   expect_output(print(m), "sigma")
 })
 
+test_that("the upper tail of cdf.mvn is the survival function", {
+  X <- mvn(c(0, 0))
+  expect_equal(cdf(X)(c(1, 1), lower.tail = FALSE), 1 - pnorm(1)^2,
+               tolerance = 1e-6)
+  expect_equal(cdf(X)(c(1, 1), lower.tail = FALSE), surv(X)(c(1, 1)),
+               tolerance = 1e-6)
+})
+
 test_that("cdf.mvn returns cumulative probability", {
   m <- mvn(mu = c(0, 0), sigma = diag(2))
   cdf_fn <- cdf(m)

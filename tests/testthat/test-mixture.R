@@ -545,3 +545,23 @@ test_that("conditional.mixture errors: no P or given_indices", {
 
   expect_error(conditional(mix), "must provide either")
 })
+
+test_that("mixture is accurate far from its components", {
+  m <- mixture(list(normal(0, 1), normal(5, 1)), c(0.5, 0.5))
+  # the second component is negligible at -44
+  expect_equal(density(m)(c(-44, 0), log = TRUE),
+               c(log(0.5) + dnorm(-44, log = TRUE), log(density(m)(0))))
+
+  mv <- mixture(list(mvn(c(0, 0)), mvn(c(5, 5))), c(0.5, 0.5))
+  far <- conditional(mv, given_indices = 1, given_values = 60)
+  # log odds (60^2 - 55^2) / 2 in favour of the second component
+  expect_equal(far$weights, c(0, 1))
+  expect_equal(mean(far), 5)
+})
+
+test_that("cdf of a mixture honours log.p and lower.tail", {
+  m <- mixture(list(normal(0, 1), normal(5, 1)), c(0.5, 0.5))
+  p <- (pnorm(0) + pnorm(-5)) / 2
+  expect_equal(cdf(m)(0, log.p = TRUE), log(p))
+  expect_equal(cdf(m)(0, lower.tail = FALSE), 1 - p)
+})

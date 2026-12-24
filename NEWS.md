@@ -1,3 +1,54 @@
+# algebraic.dist 1.1.0
+
+This version corrects several wrong results. Recompute anything that used one of
+the features below. Everything else is unchanged, including `mean()`, `vcov()`
+and the simplification rules for univariate distributions.
+
+* `expectation()` returned 0, or a number near 0, for many continuous
+  distributions far from the origin or with a very large or small spread. For
+  `normal(100, 1)` it returned 0 instead of 100. It now integrates between
+  quantiles. Recompute any `expectation()` of a continuous univariate
+  distribution or mixture.
+* `expectation()` of a discrete mixture, and of any univariate distribution that
+  is neither continuous nor has its own method, stopped with "unused argument".
+  This also broke `mean()` for `flexhaz` distributions.
+* `expectation()` of a Poisson distribution cut the sum off too early for
+  fast-growing functions. `E[exp(2K)]` with `lambda = 5` came out as 4.1e12
+  instead of 7.5e13.
+* Arithmetic on multivariate distributions (`mvn`, multivariate `empirical_dist`
+  and mixtures) mixed the coordinates together, so `mean(X + Y)` was a single
+  number. It now works coordinate by coordinate, and operands of different
+  dimension are an error. Recompute any result from `+`, `-`, `*`, `/`, `^` or
+  a function such as `exp()` on a multivariate distribution.
+  `affine_transform()`, `marginal()` and `conditional()` were not affected.
+* Loading the package made `vcov()` return 0 for every object in the session
+  that has no `vcov()` method. It now does so only for plain numbers, and other
+  objects give the usual error.
+* `log(x, base = 2)`, `round(x, digits = 2)` and similar calls dropped the extra
+  argument.
+* `cdf()` of an `mvn` ignored `lower.tail = FALSE`, and `cdf()` of a mixture was
+  wrong with `log.p = TRUE`.
+* `density()` of a mixture with `log = TRUE` returned `-Inf` in the far tails,
+  and `conditional()` of a mixture failed when the given value was far from
+  every component.
+* Unary minus failed for every distribution except normal and uniform.
+* `density()` of a continuous expression without a closed form is 0 almost
+  everywhere, because it counts exact matches among samples. It now warns and
+  suggests what to use instead.
+* The help pages, README and vignette now say that operands are always treated as
+  independent, so `x - x` is not 0. They also no longer say that `clt()`
+  describes a standardized mean: its limit keeps the variance of the base
+  distribution.
+
+# algebraic.dist 1.0.0
+
+* First release with a stable interface.
+* Functions returned by `sampler()`, `density()`, `cdf()` and similar no longer
+  accept overrides of the distribution's parameters.
+* Fixed a spurious warning from the CDF of `mvn`.
+* Added default `nparams()`, `hazard()` and `surv()` methods, and `dim()` for
+  expression distributions.
+
 # algebraic.dist 0.9.1
 
 ## New Generics

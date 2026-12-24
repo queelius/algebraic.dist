@@ -72,7 +72,29 @@ Over 20 built-in rules, including:
 - `c * Uniform(a,b)` → `Uniform`
 
 When no rule matches, the result is a lazy `edist` that samples from its
-components and evaluates the expression on demand.
+components and evaluates the expression on demand. Its mean, variance, CDF and
+quantiles are then Monte Carlo estimates. It has no usable density if it is
+continuous: use `cdf()`, or `stats::density()` on draws from `sampler()`.
+
+### Operands are independent
+
+Every operand is treated as independent of the others, even when the same object
+appears twice. So `x - x` is not 0, and `x + x` differs from `2 * x`:
+
+```{r, message = FALSE}
+library(algebraic.dist)
+x <- normal(0, 1)
+c(vcov(x - x), vcov(x + x), vcov(2 * x))
+```
+
+For correlated quantities, transform the joint distribution. Here the difference
+of two coordinates with correlation 0.9 has variance 0.2, not 2:
+
+```{r}
+xy <- mvn(c(0, 0), matrix(c(1, 0.9, 0.9, 1), 2))
+vcov(affine_transform(xy, matrix(c(1, -1), nrow = 1)))
+vcov(marginal(xy, 1) - marginal(xy, 2))
+```
 
 ### Multivariate operations
 
@@ -113,7 +135,7 @@ g
 ```
 
 ```{r}
-# CLT: the standardized sample mean converges to N(0, 1)
+# CLT: sqrt(n) * (sample mean - mu) converges to N(0, sigma^2), here N(0, 4)
 clt(normal(5, 4))
 ```
 

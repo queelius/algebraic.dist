@@ -26,20 +26,23 @@ The package uses S3 classes with the following inheritance structure:
 
 - **`dist`**: Base class for all distributions
   - **`univariate_dist`**: Single-dimensional distributions
-    - `normal`: Univariate normal distribution
-    - `exponential`: Exponential distribution
+    - `normal`, `exponential`, `gamma_dist`, `weibull_dist`, `chi_squared`,
+      `uniform_dist`, `beta_dist`, `lognormal`, `poisson_dist`
   - **`multivariate_dist`**: Multi-dimensional distributions
     - `mvn`: Multivariate normal distribution
-    - `empirical_dist`: Empirical/bootstrap distribution from data
+  - `empirical_dist`: Empirical/bootstrap distribution from data, univariate or
+    multivariate. `realized_dist` is a subclass that remembers its source
+  - `mixture`: Takes the univariate/multivariate and continuous/discrete classes
+    that all its components share
   - **`edist`**: Expression distributions (lazy composition)
     - Wraps expressions like `x + y` where x, y are distributions
-    - Enables algebraic operations: `+`, `-` on dist objects
-    - Supports deferred evaluation and potential simplification
+    - Enables `+`, `-`, `*`, `/`, `^`, math functions, `min`, `max` on dist objects
+    - Operands are always treated as independent, even a repeated object
 
 ### Distribution Types
 
-- **`continuous_dist`**: Continuous distributions (normal, mvn, exponential)
-- **`discrete_dist`**: Discrete distributions (empirical_dist)
+- **`continuous_dist`**: Continuous distributions (normal, mvn, exponential, ...)
+- **`discrete_dist`**: Discrete distributions (poisson_dist, empirical_dist)
 
 ### Support Classes (R6)
 
@@ -51,6 +54,7 @@ Support objects represent the set of values a distribution can realize. All supp
 
 Implementations:
 - **`finite_set`**: Finite discrete sets (used for empirical distributions)
+- **`countable_set`**: Integers from a lower bound upwards (used for Poisson)
 - **`interval`**: Continuous intervals with open/closed bounds (used for continuous distributions)
 
 ## Key Generic Methods
@@ -66,7 +70,7 @@ All distribution objects implement these core generics (defined in `R/generic_di
 - `conditional(x, P)`: Conditional distributions given predicate P
 - `rmap(x, g)`: Apply function g to distribution x
 - `sup(x)`: Support of the distribution
-- `simplify(x)`: Simplify distribution expressions (stub for future work)
+- `simplify(x)`: Rewrite an expression to a closed form when a rule applies
 
 ## Development Commands
 
@@ -106,31 +110,13 @@ devtools::load_all()
 
 ### Testing
 
-**IMPORTANT**: This package currently has **no tests directory**.
-
-When creating the test infrastructure:
+Tests are in `tests/testthat/`, one file per distribution or topic.
 
 ```r
-# Create tests directory structure
-usethis::use_testthat()
-
-# Create a test file for a specific module
-usethis::use_test("empirical_dist")
-
-# Run all tests
-devtools::test()
-
-# Run test coverage
+devtools::test()                    # full suite, a few seconds
+devtools::test(filter = "^mvn$")    # one file: test-mvn.R
 covr::package_coverage()
-
-# Run a single test file
-testthat::test_file("tests/testthat/test-empirical_dist.R")
 ```
-
-Per user's global instructions, always:
-1. Run unit and integration tests after changes
-2. Think up new tests for new features
-3. Run test coverage to identify gaps
 
 ### Vignettes and Website
 
@@ -178,9 +164,13 @@ Located in `R/edist.R` and `R/algebra.R`:
 - `edist` objects store an expression `e` and a list of distributions `vars`
 - When sampled, they evaluate the expression against samples from component distributions
 - Created via algebraic operations: `x + y` where x, y are `dist` objects
-- Class names are dynamically generated to include the expression and component types (e.g., `"x_+_y_normal_exponential"`)
-- **Simplification is planned but not yet implemented** (see `R/algebra.R:40-49`)
-- `simplify.edist()` currently just returns the object unchanged
+- The first class names are generated from the expression and component types. Do not rely on them
+- Every operator calls `simplify.edist()` (`R/algebra.R`), which holds the rules and
+  returns the `edist` unchanged when none applies. There are no rules for `mvn`:
+  use `affine_transform()` for exact results
+- Moments, `cdf()`, `inv_cdf()`, `conditional()` and `rmap()` go through one cached
+  Monte Carlo sample (`ensure_realized()`). `density()` of a continuous expression
+  is 0 almost everywhere, so it warns. There is no `surv()` or `hazard()`
 
 ### Empirical Distributions
 
@@ -195,6 +185,8 @@ Located in `R/empirical_dist.R`:
 
 Default fallback for generic `dist` operations:
 - Generic `dist` objects use MC estimation for `conditional()` and `rmap()`
+- `expectation()` of a continuous univariate distribution is numerical, not MC. It
+  integrates between quantiles, so give a new continuous class an `inv_cdf()` method
 - **Default sample size**: `n = 10000` (see `R/dist.R`)
 - `expectation()` accepts a `control` list parameter:
   - `control$n`: Number of MC samples (default: 10000)
@@ -220,14 +212,4 @@ samples <- samp_fn(n = 100)
 This pattern enables:
 - Lazy evaluation (sampler is created once, called multiple times)
 - Consistent interface across all distribution types
-- Composition in `edist` (see `sampler.edist()` in `R/edist.R:85-119`)
-
-### Future Direction
-
-Per README.Rmd, planned features include:
-
-- Automatic simplification of composed distributions (e.g., sum of normals → normal)
-- Lazy expression trees that simplify to closed forms when possible
-- Limiting distributions (see `limit.edist()` stub in `R/algebra.R:60-65`)
-- Automatic deduction of moments and properties
-- Moving code from `algebraic.mle` and `likelihood.model` packages to this package
+- Composition in `edist` (see `sampler.edist()` in `R/edist.R`)

@@ -64,19 +64,15 @@ test_that("cdf.edist auto-fallback works", {
   expect_true(vals[4] > 0.99)
 })
 
-test_that("density.edist auto-fallback works", {
-  x <- normal(mu = 0, var = 1)
-  y <- exponential(rate = 1)
-  e <- edist(quote(x + y), list(x = x, y = y))
-
+test_that("density.edist is a probability if discrete and warns if continuous", {
   set.seed(42)
-  dens_fn <- density(e)
-  expect_true(is.function(dens_fn))
+  # P(X - Y = 1) for independent Poisson(3) and Poisson(2)
+  exact <- sum(dpois(1:100, 3) * dpois(0:99, 2))
+  expect_no_warning(f <- density(poisson_dist(3) - poisson_dist(2)))
+  expect_equal(f(1), exact, tolerance = 0.1)
 
-  # density at observed values should be non-negative
-  val <- dens_fn(1)
-  expect_true(is.numeric(val))
-  expect_true(val >= 0)
+  # 0 almost everywhere, although the true density at 1 is 0.30
+  expect_warning(density(normal(0, 1) + exponential(1)))
 })
 
 test_that("sup.edist auto-fallback works", {
@@ -209,7 +205,7 @@ test_that("cdf and density on same edist share cached realization", {
   cached_after_cdf <- e$.cache$.realized
 
   # density() should reuse the SAME cached object (not re-sample)
-  dens_fn <- density(e)
+  dens_fn <- suppressWarnings(density(e))  # continuous, so it warns
   cached_after_density <- e$.cache$.realized
   expect_identical(cached_after_cdf, cached_after_density)
 

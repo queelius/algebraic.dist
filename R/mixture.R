@@ -140,11 +140,22 @@ density.mixture <- function(x, ...) {
   comp_densities <- lapply(x$components, density)
   weights <- x$weights
   function(t, log = FALSE, ...) {
+    if (log) {
+      # add on the log scale, where far tails do not underflow
+      vals <- sapply(seq_along(comp_densities), function(i) {
+        log(weights[i]) + comp_densities[[i]](t, log = TRUE, ...)
+      })
+      if (!is.matrix(vals)) vals <- matrix(vals, nrow = 1)
+      top <- apply(vals, 1, max)
+      ok <- is.finite(top)
+      top[ok] <- top[ok] +
+        log(rowSums(exp(vals[ok, , drop = FALSE] - top[ok])))
+      return(top)
+    }
     vals <- sapply(seq_along(comp_densities), function(i) {
       weights[i] * comp_densities[[i]](t, ...)
     })
-    result <- if (is.matrix(vals)) rowSums(vals) else sum(vals)
-    if (log) log(result) else result
+    if (is.matrix(vals)) rowSums(vals) else sum(vals)
   }
 }
 
@@ -155,7 +166,8 @@ density.mixture <- function(x, ...) {
 #'
 #' @param x A \code{mixture} object.
 #' @param ... Additional arguments (not used).
-#' @return A function \code{function(q, ...)} returning the CDF at \code{q}.
+#' @return A function \code{function(q, log.p = FALSE, ...)} returning the CDF
+#'   (or log-CDF) at \code{q}.
 #' @examples
 #' m <- mixture(list(normal(0, 1), normal(5, 1)), c(0.5, 0.5))
 #' F <- cdf(m)
@@ -165,11 +177,12 @@ density.mixture <- function(x, ...) {
 cdf.mixture <- function(x, ...) {
   comp_cdfs <- lapply(x$components, cdf)
   weights <- x$weights
-  function(q, ...) {
+  function(q, log.p = FALSE, ...) {
     vals <- sapply(seq_along(comp_cdfs), function(i) {
       weights[i] * comp_cdfs[[i]](q, ...)
     })
-    if (is.matrix(vals)) rowSums(vals) else sum(vals)
+    p <- if (is.matrix(vals)) rowSums(vals) else sum(vals)
+    if (log.p) log(p) else p
   }
 }
 
@@ -384,7 +397,7 @@ conditional.mixture <- function(x, P = NULL, ...,
       # Get marginal density over given_indices
       marg <- marginal(comp, given_indices)
       dens_fn <- density(marg)
-      log_weights[k] <- log(x$weights[k]) + log(dens_fn(given_values))
+      log_weights[k] <- log(x$weights[k]) + dens_fn(given_values, log = TRUE)
     }
 
     # Normalize weights (log-sum-exp for numerical stability)

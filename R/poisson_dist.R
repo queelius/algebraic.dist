@@ -209,9 +209,10 @@ inv_cdf.poisson_dist <- function(x, ...) {
 
 #' Exact expectation for a Poisson distribution.
 #'
-#' Computes \eqn{E[g(X)]} using truncated summation over the support.
-#' The summation is truncated at the \eqn{1 - 10^{-12}} quantile to
-#' ensure negligible truncation error.
+#' Computes \eqn{E[g(X)]} by summing over the support. The sum starts with
+#' everything up to the \eqn{1 - 10^{-12}} quantile and continues until
+#' further terms no longer change it, so it is also accurate for functions
+#' that grow quickly, such as \eqn{e^{tX}}.
 #'
 #' @param x A \code{poisson_dist} object.
 #' @param g A function to take the expectation of.
@@ -224,7 +225,18 @@ inv_cdf.poisson_dist <- function(x, ...) {
 #' @importFrom stats qpois dpois
 #' @export
 expectation.poisson_dist <- function(x, g, ...) {
+  part <- function(k) {
+    p <- dpois(k, lambda = x$lambda)
+    k <- k[p > 0]
+    if (length(k) == 0) 0 else sum(g(k, ...) * p[p > 0])
+  }
   k_max <- qpois(1 - 1e-12, lambda = x$lambda)
-  k <- 0:k_max
-  sum(g(k, ...) * dpois(k, lambda = x$lambda))
+  total <- part(0:k_max)
+  repeat {
+    k <- k_max + seq_len(k_max + 10)
+    k_max <- max(k)
+    more <- part(k)
+    total <- total + more
+    if (!is.finite(total) || abs(more) <= 1e-12 * abs(total)) return(total)
+  }
 }

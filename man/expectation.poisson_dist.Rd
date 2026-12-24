@@ -17,9 +17,10 @@
 The expected value \eqn{E[g(X)]}.
 }
 \description{
-Computes \eqn{E[g(X)]} using truncated summation over the support.
-The summation is truncated at the \eqn{1 - 10^{-12}} quantile to
-ensure negligible truncation error.
+Computes \eqn{E[g(X)]} by summing over the support. The sum starts with
+everything up to the \eqn{1 - 10^{-12}} quantile and continues until
+further terms no longer change it, so it is also accurate for functions
+that grow quickly, such as \eqn{e^{tX}}.
 }
 \examples{
 x <- poisson_dist(5)

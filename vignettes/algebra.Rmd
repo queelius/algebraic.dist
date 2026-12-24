@@ -50,8 +50,8 @@ is_edist(z)
 class(z)
 ```
 
-The `edist` still supports all distribution methods. Moments are computed
-via Monte Carlo:
+The `edist` still supports moments, probabilities, quantiles and sampling.
+Moments are computed via Monte Carlo:
 
 ```{r}
 set.seed(1)
@@ -61,6 +61,18 @@ vcov(z)
 
 The theoretical mean is `0 + 1 = 1` and variance is `1 + 1 = 2`, so the
 MC estimates should be close.
+
+Operands are always treated as independent, even when the same object appears
+twice. `x + x` is the sum of two independent copies of `x`, so it has half the
+variance of `2 * x`, and `x - x` is not 0:
+
+```{r}
+x <- normal(0, 1)
+c(vcov(x + x), vcov(2 * x), vcov(x - x))
+```
+
+For correlated quantities, such as two marginals of one multivariate normal,
+apply `affine_transform()` or `rmap()` to the joint distribution instead.
 
 ## Automatic Simplification
 
@@ -248,8 +260,8 @@ Shifting Uniform(0, 1) by 5 gives Uniform(5, 6).
 ## When Simplification Cannot Help
 
 When no algebraic rule matches, the result remains an unsimplified `edist`.
-All distribution methods still work -- they just use Monte Carlo under the
-hood.
+Its moments, `cdf()`, `inv_cdf()`, `conditional()` and `rmap()` still work, but
+they use Monte Carlo under the hood.
 
 ```{r}
 z <- normal(0, 1) * exponential(1)
@@ -293,6 +305,19 @@ Fz <- cdf(z)
 Fz(1)
 Fz(2)
 ```
+
+A realized distribution is discrete, so its `density()` is the share of samples
+exactly equal to the argument. For a continuous expression that is 0 almost
+everywhere, and `density(z)` warns about it. To estimate the density, smooth the
+samples:
+
+```{r}
+set.seed(5)
+fz <- stats::density(sampler(z)(10000))
+approx(fz$x, fz$y, xout = 1)$y
+```
+
+The exact density of Normal(0, 1) + Exp(1) at 1 is 0.303.
 
 ## Min, Max, and Summary Operations
 
@@ -342,7 +367,7 @@ probability theory.
 
 ### Central Limit Theorem
 
-`clt(base_dist)` returns the limiting distribution of the standardized
+`clt(base_dist)` returns the limiting distribution of the centred and scaled
 sample mean, `sqrt(n) * (Xbar_n - mu)`. For a univariate distribution
 with variance `sigma^2`, this is `Normal(0, sigma^2)`.
 
@@ -403,9 +428,9 @@ approximation is Normal(2.5, 1.25).
 
 ### Empirical CLT Convergence
 
-To see the CLT in action, we can draw replicated standardized sample means
-at increasing sample sizes and watch them converge to the predicted
-distribution:
+To see the CLT in action, we can draw replicated values of
+`sqrt(n) * (Xbar_n - mu)` at increasing sample sizes and watch them converge
+to the predicted distribution:
 
 ```{r}
 set.seed(42)

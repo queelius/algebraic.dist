@@ -19,6 +19,16 @@ Unary: returns negated distribution (e.g., -N(mu, var) = N(-mu, var))
 Binary: creates expression distribution and simplifies to closed form
 when possible (e.g., normal - normal = normal, normal - scalar = normal).
 }
+\section{Independence}{
+
+Every operand is treated as independent of the others, even when the same
+object appears twice. So \code{x - x} has twice the variance of \code{x}
+instead of being 0, and \code{x + x} differs from \code{2 * x}. For
+correlated quantities, such as two marginals of one multivariate normal or
+two parameters from the same fit, use \code{\link{affine_transform}} or
+\code{\link{rmap}} on the joint distribution.
+}
+
 \examples{
 # Difference of normals simplifies to a normal
 z <- normal(5, 2) - normal(1, 3)

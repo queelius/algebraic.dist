@@ -127,7 +127,9 @@ where $X \sim \text{MVN}(\mu, \Sigma)$. The result is:
 $$Y \sim \text{MVN}(A\mu + b,\;\; A \Sigma A^\top)$$
 
 This is a closed-form operation that returns a new MVN (or `normal` if
-the result is one-dimensional).
+the result is one-dimensional). The operators `+`, `-`, `*` and `/` also accept
+MVN objects and work coordinate by coordinate, but they treat the operands as
+independent and return a Monte Carlo `edist`.
 
 ### Portfolio example
 

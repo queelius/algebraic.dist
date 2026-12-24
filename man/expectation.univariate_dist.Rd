@@ -15,15 +15,27 @@
 \item{...}{Additional arguments to pass into \code{g}.}
 
 \item{control}{An (optional) list of control parameters for \code{integrate} or
-\code{expectation_data} (if \code{x} is not continuous)}
+\code{expectation_data} (if \code{x} is not continuous). For \code{integrate},
+\code{rel.tol} and \code{abs.tol} both default to 1e-4, so lower
+\code{abs.tol} when the expectation itself is that small, such as
+the probability of a rare event.}
 }
 \value{
-The expected value (numeric scalar), or the full
-\code{integrate()} result if \code{compute_stats = TRUE}.
+The expected value (numeric scalar). If \code{compute_stats = TRUE},
+an \code{integrate()} result whose value, error bound and number of
+subdivisions are totals over the pieces.
 }
 \description{
 Assumes the support is a contiguous interval that has operations
 for retrieving the lower and upper bounds.
+}
+\details{
+For a continuous distribution the integral is computed piece by piece
+between quantiles from \code{\link{inv_cdf}}, so its accuracy does not depend
+on where the distribution sits or on its units. A mixture is integrated one
+component at a time. If \code{x} has no \code{inv_cdf} method, the whole
+support is integrated at once, and a warning is raised when the density does
+not integrate to 1, because the expectation is then unreliable.
 }
 \examples{
 x <- normal(3, 4)

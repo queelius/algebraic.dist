@@ -48,7 +48,7 @@ extract_scalar <- function(expr) {
 #' - Uniform(a, b) - c -> Uniform(a - c, b - c)
 #' - Normal(0, 1) ^ 2 -> ChiSquared(1)
 #' - exp(Normal(mu, v)) -> LogNormal(mu, sqrt(v))
-#' - log(LogNormal(ml, sl)) -> Normal(ml, sl^2)
+#' - log(LogNormal(ml, sl)) -> Normal(ml, sl^2), rescaled for other bases
 #'
 #' Two-variable:
 #' - Normal + Normal -> Normal
@@ -115,7 +115,8 @@ simplify.edist <- function(x, ...) {
     }
 
     # Location shift: dist + c or c + dist or dist - c
-    if (identical(op, "+") || identical(op, "-")) {
+    # (unary minus has no second operand, so it is not a shift)
+    if ((identical(op, "+") || identical(op, "-")) && length(expr) == 3) {
       scalar <- if (identical(op, "+")) {
         extract_scalar(expr)
       } else {
@@ -147,7 +148,11 @@ simplify.edist <- function(x, ...) {
     }
 
     if (identical(op, "log") && is_lognormal(d)) {
-      return(normal(mu = d$meanlog, var = d$sdlog^2))
+      base <- if (length(expr) == 3) expr[[3]] else exp(1)
+      if (is.numeric(base)) {
+        return(normal(mu = d$meanlog / log(base),
+                      var = (d$sdlog / log(base))^2))
+      }
     }
   }
 
