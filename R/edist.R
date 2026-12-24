@@ -152,7 +152,13 @@ sampler.edist <- function(x, ...) {
     }
   })
 
-  function(n = 1, ...) {
+  draw <- function(n = 1, ...) {
+    if (n == 0) {
+      # the shape of the result is only known from evaluating the expression
+      one <- draw(1, ...)
+      return(if (is.matrix(one)) one[0, , drop = FALSE] else one[0])
+    }
+
     # one n-row matrix per operand, so that coordinates stay separate
     samples <- lapply(samplers, function(s) {
       draws <- s(n, ...)
@@ -174,6 +180,7 @@ sampler.edist <- function(x, ...) {
       unlist(esamples)
     }
   }
+  draw
 }
 
 

@@ -1,4 +1,4 @@
-# algebraic.dist (development version)
+# algebraic.dist 1.1.0
 
 This version corrects several wrong results. Recompute anything that used one of
 the features below. Everything else is unchanged, including `mean()`, `vcov()`

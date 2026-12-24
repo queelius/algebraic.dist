@@ -68,6 +68,11 @@ test_that("sampler.edist returns a function that generates samples", {
   # The function should generate samples
   samples <- samp_fn(100)
   expect_length(samples, 100)
+
+  # Asking for no samples gives an empty result of the usual shape
+  expect_identical(samp_fn(0), numeric(0))
+  pairs <- edist(quote(x * y), list(x = mvn(c(0, 0)), y = normal(0, 1)))
+  expect_identical(dim(sampler(pairs)(0)), c(0L, 2L))
 })
 
 test_that("sampler.edist evaluates expression correctly for sum", {
